@@ -1,34 +1,35 @@
 class Solution {
     public boolean canFinish(int numCourses, int[][] prerequisites) {
+        int[] indegree = new int[numCourses];
         List<List<Integer>> adj = new ArrayList<>();
         for(int i = 0;i<numCourses;i++){
             adj.add(new ArrayList<>());
         }
-        for(int[] r : prerequisites){
-            adj.get(r[0]).add(r[1]);
+        int n = prerequisites.length;
+        for(int i = 0;i<n;i++){
+           int a = prerequisites[i][0];
+           int b = prerequisites[i][1];
+           adj.get(b).add(a);
+           indegree[a]++;
         }
-        return checkCycle(numCourses, adj);
-    }
-    public boolean checkCycle(int numCourses, List<List<Integer>> adj){
-        boolean[] visited = new boolean[numCourses];
-        boolean[] path = new boolean[numCourses];
+        Queue<Integer> q = new LinkedList<>();
         for(int i = 0;i<numCourses;i++){
-            if(!visited[i]){
-                if(!dfs(i,visited, path, adj)) return false;
+            if(indegree[i] == 0){
+                q.offer(i);
             }
         }
-        return true;
-    }
-    public boolean dfs(int node, boolean[] visited, boolean[] path, List<List<Integer>> adj){
-        visited[node] = true;
-        path[node] = true;
-        for(int a : adj.get(node)){
-            if(!visited[a]){
-                if(!dfs(a, visited, path, adj)) return false;
+        int count = 0;
+        while(!q.isEmpty()){
+            int curr = q.poll();
+            count++;
+            for(int val : adj.get(curr)){
+                indegree[val]--;
+                if(indegree[val] == 0){
+                    q.offer(val);
+                }
             }
-            else if(path[a]) return false;
         }
-        path[node] = false;
-        return true;
+        return count == numCourses;
+
     }
 }
